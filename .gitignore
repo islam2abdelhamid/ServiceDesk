@@ -21,6 +21,7 @@ TestResults/
 *.db-shm
 *.db-wal
 appsettings.*.local.json
+appsettings.Local.json
 
 # ---------- Frontend (Node / TanStack) ----------
 node_modules/

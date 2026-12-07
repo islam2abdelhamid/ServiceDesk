@@ -1,0 +1,5 @@
+name: ServiceDesk Local
+values:
+  - key: baseUrl
+    value: http://localhost:5036
+    enabled: true

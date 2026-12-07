@@ -1,6 +1,18 @@
+using Microsoft.EntityFrameworkCore;
+using ServiceDesk.Api.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
+// Machine-specific overrides (e.g. the local connection string). Gitignored and never copied into Docker images.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+}
+
 // Add services to the container.
+
+builder.Services.AddDbContext<ServiceDeskDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

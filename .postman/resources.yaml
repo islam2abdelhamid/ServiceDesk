@@ -1,0 +1,14 @@
+cloudResources:
+  collections:
+    ../postman/collections/ServiceDesk API: 5542553-049988ea-3598-4afb-a586-09999f4d7317
+  environments:
+    ../postman/environments/ServiceDesk Local.environment.yaml: 5542553-979f38bb-308f-405c-a550-469db082437b
+  globals:
+    ../postman/globals/workspace.globals.yaml: a8b396be-db55-4547-85d5-26341d553f22
+  specs:
+    ../postman/specs/servicedesk-api.json: 9f1436f8-ec64-4d1b-b08f-007733b09966
+resourceNameMappings:
+  specs:
+    - ../postman/specs/servicedesk-api.json: servicedesk-api.json
+workspace:
+  id: 1b165bcb-c81b-46a5-a1c5-1b1017ce0a83

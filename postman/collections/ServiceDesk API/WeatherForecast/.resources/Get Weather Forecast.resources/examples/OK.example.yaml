@@ -1,0 +1,32 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/WeatherForecast"
+  method: GET
+  headers:
+    Accept: text/plain
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "date": "1987-11-21",
+          "temperatureC": 5901,
+          "temperatureF": 5373,
+          "summary": "string"
+        },
+        {
+          "date": "2006-08-29",
+          "temperatureC": 3307,
+          "temperatureF": 1894,
+          "summary": "string"
+        }
+      ]
+order: 1000

@@ -5,3 +5,4 @@
 **/TestResults/
 **/Dockerfile
 **/.dockerignore
+**/appsettings.Local.json

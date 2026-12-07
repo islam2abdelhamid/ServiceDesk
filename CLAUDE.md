@@ -40,10 +40,19 @@ pnpm check        # Biome lint + format; run before finishing a change
 pnpm dlx shadcn@latest add <component>
 ```
 
+### Postman (run from the repo root)
+
+```bash
+scripts/postman-sync.sh   # after any API change: export the OpenAPI spec, regenerate the collection, push to the ServiceDesk workspace
+```
+
+- `postman/` and `.postman/` are managed by the Postman CLI. Don't hand-edit the generated collection; change the API (and its Swagger annotations) and resync.
+- Pushes use the default strategy (create and update only). Never use `--push-strategy force-sync` without asking, because it deletes cloud entities.
+
 ## Configuration
 
-- The connection string is `ConnectionStrings:DefaultConnection`. In Docker it is set by an environment variable in `docker-compose.yml`. Locally, set it with `dotnet user-secrets`.
-- Never commit secrets or put passwords in `appsettings*.json`. `.env` is gitignored, and `.env.example` is the template.
+- The connection string is `ConnectionStrings:DefaultConnection`. In Docker it is set by an environment variable in `docker-compose.yml`. Locally it comes from `backend/ServiceDesk.Api/appsettings.Local.json`, which `Program.cs` loads in Development only. That file is gitignored and excluded from Docker builds.
+- Never commit secrets or put passwords in committed `appsettings*.json` files. `.env` and `appsettings.Local.json` are gitignored, and `.env.example` is the template.
 - Inside the compose network, the frontend reaches the API at `API_URL=http://api:8080`.
 
 ## Frontend conventions

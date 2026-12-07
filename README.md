@@ -84,12 +84,22 @@ docker compose up -d sqlserver
 
 ### Backend
 
+Create `backend/ServiceDesk.Api/appsettings.Local.json` (gitignored, and loaded only in Development):
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost,1433;Database=ServiceDesk;User Id=sa;Password=<MSSQL_SA_PASSWORD from .env>;TrustServerCertificate=True"
+  }
+}
+```
+
+Apply migrations, then run the API:
+
 ```bash
-cd backend
-dotnet user-secrets init --project ServiceDesk.Api
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" \
-  "Server=localhost,1433;Database=ServiceDesk;User Id=sa;Password=<your password>;TrustServerCertificate=True" \
-  --project ServiceDesk.Api
+cd backend/ServiceDesk.Api
+dotnet ef database update
+cd ..
 dotnet run --project ServiceDesk.Api --launch-profile http
 ```
 
@@ -112,6 +122,31 @@ The app runs at http://localhost:3000.
 | `pnpm preview` | Preview the production build |
 | `pnpm check` | Run Biome lint and format checks |
 | `pnpm dlx shadcn@latest add <component>` | Add a shadcn/ui component |
+
+## Postman
+
+This repo is connected to the **ServiceDesk** Postman workspace ([open it](https://go.postman.co/workspace/ServiceDesk~1b165bcb-c81b-46a5-a1c5-1b1017ce0a83/overview)). The binding is stored in `.postman/resources.yaml`.
+
+| Path | What |
+| --- | --- |
+| `postman/specs/servicedesk-api.json` | OpenAPI spec exported from the API's Swagger |
+| `postman/collections/ServiceDesk API/` | Collection generated from the spec (folders by tag) |
+| `postman/environments/ServiceDesk Local.environment.yaml` | `baseUrl = http://localhost:5036` |
+
+After changing the API, with it running and the Postman CLI logged in (`postman login`):
+
+```bash
+scripts/postman-sync.sh      # export spec → regenerate collection → push to Postman
+```
+
+Then commit `postman/` and `.postman/`.
+
+To run the collection locally:
+
+```bash
+postman collection run "postman/collections/ServiceDesk API" \
+  -e "postman/environments/ServiceDesk Local.environment.yaml"
+```
 
 ## Roadmap
 

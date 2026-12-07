@@ -1,0 +1,6 @@
+workflows:
+  syncSpecToCollection:
+    - spec: ../postman/specs/servicedesk-api.json
+      collection: ../postman/collections/ServiceDesk API
+      options:
+        folderStrategy: Tags
