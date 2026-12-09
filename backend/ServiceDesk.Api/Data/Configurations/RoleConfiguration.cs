@@ -1,0 +1,22 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ServiceDesk.Api.Entities;
+
+namespace ServiceDesk.Api.Data.Configurations;
+
+public class RoleConfiguration : IEntityTypeConfiguration<Role>
+{
+    public void Configure(EntityTypeBuilder<Role> builder)
+    {
+        builder.HasIndex(r => r.Name)
+        .IsUnique();
+
+        builder.HasMany(r => r.Users)
+        .WithOne(u => u.Role)
+        .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(r => r.Permissions)
+        .WithOne(p => p.Role)
+        .OnDelete(DeleteBehavior.Cascade);
+    }
+}

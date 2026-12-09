@@ -2,7 +2,7 @@ namespace ServiceDesk.Api.Entities;
 
 public class Department
 {
-    public Guid Id { get; set; }
+    public int Id { get; set; }
 
     /// <summary>Required, unique, max 100 characters.</summary>
     public string Name { get; set; } = null!;
@@ -16,6 +16,4 @@ public class Department
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset? UpdatedAt { get; set; }
-
-    public DateTimeOffset? DeletedAt { get; set; }
 }
