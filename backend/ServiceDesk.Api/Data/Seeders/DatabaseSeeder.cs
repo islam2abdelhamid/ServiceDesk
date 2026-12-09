@@ -56,14 +56,19 @@ public class DatabaseSeeder(ServiceDeskDbContext dbContext, IOptions<AdminSettin
 
         if (!exists)
         {
+            var adminRole = await dbContext.Roles.SingleAsync(r => r.Name == "Admin");
+
+            var department = await dbContext.Departments
+                .SingleAsync(d => d.Name == "IT");
+
             var user = new User
             {
                 Email = adminSettings.Value.Email,
                 FirstName = adminSettings.Value.FirstName,
                 LastName = adminSettings.Value.LastName,
                 PasswordHash = "",
-                RoleId = 1,
-                DepartmentId = 1,
+                Role = adminRole,
+                Department = department,
             };
 
             user.PasswordHash = passwordHasher.HashPassword(user, adminSettings.Value.Password);
