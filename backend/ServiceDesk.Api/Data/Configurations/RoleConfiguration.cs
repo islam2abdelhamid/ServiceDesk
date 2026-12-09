@@ -9,6 +9,14 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
 {
     public void Configure(EntityTypeBuilder<Role> builder)
     {
+
+        builder.Property(r => r.Name).IsRequired()
+        .HasMaxLength(100);
+
+        builder.Property(r => r.Description)
+            .IsRequired()
+                .HasMaxLength(256);
+
         builder.HasIndex(r => r.Name)
         .IsUnique();
 

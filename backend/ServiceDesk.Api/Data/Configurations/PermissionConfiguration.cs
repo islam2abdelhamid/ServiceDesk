@@ -14,6 +14,7 @@ public class PermissionConfiguration : IEntityTypeConfiguration<Permission>
         .HasMaxLength(50);
 
         builder.Property(p => p.Description)
+        .IsRequired()
             .HasMaxLength(256);
 
         builder.HasIndex(p => new { p.RoleId, p.Code })
