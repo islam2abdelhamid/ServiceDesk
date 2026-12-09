@@ -14,7 +14,6 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
         .HasMaxLength(100);
 
         builder.Property(r => r.Description)
-            .IsRequired()
                 .HasMaxLength(256);
 
         builder.HasIndex(r => r.Name)

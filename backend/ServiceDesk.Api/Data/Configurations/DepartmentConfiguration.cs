@@ -15,7 +15,6 @@ public class DepartmentConfiguration : IEntityTypeConfiguration<Department>
         builder.HasIndex(d => d.Name).IsUnique();
 
         builder.Property(d => d.Description)
-            .IsRequired()
                 .HasMaxLength(256);
 
         builder.HasMany(d => d.Users)
