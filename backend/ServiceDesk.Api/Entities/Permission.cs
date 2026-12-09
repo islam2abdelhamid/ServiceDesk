@@ -1,12 +1,11 @@
 namespace ServiceDesk.Api.Entities;
 
-public class Permission
+public class Permission : BaseEntity
 {
-    public int Id { set; get; }
+    /// <summary>Required, unique, max 50</summary>
     public string Code { get; set; }
+    /// <summary>Optional, max 256 </summary>
     public string? Description { get; set; }
-    public DateTimeOffset CreatedAt { get; set; }
-    public DateTimeOffset? UpdatedAt { get; set; }
     public int RoleId { get; set; }
     public Role Role { get; set; }
 }

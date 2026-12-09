@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ServiceDesk.Api.Entities;
 
@@ -18,5 +19,11 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
         builder.HasMany(r => r.Permissions)
         .WithOne(p => p.Role)
         .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Property(d => d.CreatedAt)
+            .IsRequired()
+            .HasDefaultValueSql("SYSDATETIMEOFFSET()")
+            .ValueGeneratedOnAdd()
+            .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Ignore);
     }
 }
