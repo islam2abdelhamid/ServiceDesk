@@ -14,6 +14,10 @@ public class DepartmentConfiguration : IEntityTypeConfiguration<Department>
 
         builder.HasIndex(d => d.Name).IsUnique();
 
+        builder.HasMany(d => d.Users)
+        .WithOne(u => u.Department)
+        .OnDelete(DeleteBehavior.Restrict);
+
         builder.Property(d => d.CreatedAt)
               .IsRequired()
               .HasDefaultValueSql("SYSDATETIMEOFFSET()")

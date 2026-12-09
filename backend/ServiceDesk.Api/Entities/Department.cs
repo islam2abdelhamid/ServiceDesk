@@ -4,7 +4,7 @@ public class Department : BaseEntity
 {
 
     /// <summary>Required, unique, max 100 characters.</summary>
-    public string Name { get; set; } = null!;
+    public string Name { get; set; };
 
     /// <summary>Optional, max 256.</summary>
     public string? Description { get; set; }
@@ -12,5 +12,5 @@ public class Department : BaseEntity
     /// <summary>Defaults to false.</summary>
     public bool IsActive { get; set; }
 
-    public ICollection<User> users;
+    public ICollection<User> Users { get; set; } = [];
 }

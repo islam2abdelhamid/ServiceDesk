@@ -9,8 +9,16 @@ public class PermissionConfiguration : IEntityTypeConfiguration<Permission>
 {
     public void Configure(EntityTypeBuilder<Permission> builder)
     {
+        builder.Property(p => p.Code)
+        .IsRequired()
+        .HasMaxLength(50);
+
+        builder.Property(p => p.Description)
+            .HasMaxLength(256);
+
         builder.HasIndex(p => new { p.RoleId, p.Code })
         .IsUnique();
+
         builder.Property(d => d.CreatedAt)
             .IsRequired()
             .HasDefaultValueSql("SYSDATETIMEOFFSET()")
