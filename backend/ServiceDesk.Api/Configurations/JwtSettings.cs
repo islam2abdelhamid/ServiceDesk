@@ -13,5 +13,6 @@ public class JwtSettings
     public required string Audience { get; set; }
 
     [Required]
+    [Range(1, 1440)]
     public required int ExpirationInMinutes { get; set; }
 }

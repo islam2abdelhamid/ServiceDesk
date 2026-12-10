@@ -7,7 +7,7 @@ using ServiceDesk.Api.Entities;
 using ServiceDesk.Api.Interfaces;
 
 namespace ServiceDesk.Api.Services;
-public class UserService(ServiceDeskDbContext dbContext, PasswordHasher<User> passwordHasher, ITokenService tokenService) : IUserService
+public class UserService(ServiceDeskDbContext dbContext, IPasswordHasher<User> passwordHasher, ITokenService tokenService) : IUserService
 {
     public async Task<LoginResponse> ValidateUserLogin(LoginRequestDto loginRequest)
     {
@@ -31,15 +31,24 @@ public class UserService(ServiceDeskDbContext dbContext, PasswordHasher<User> pa
 
         if (emailExist) return null!;
 
-        var empRole = await dbContext.Roles.FirstOrDefaultAsync(r => r.Name == "Employee");
-        
+        var departmentExists = await dbContext.Departments.FindAsync(registerUser.DepartmentId);
+
+        if (departmentExists is null)
+        {
+
+        }
+
+        var employeeRole = await dbContext.Roles
+            .SingleAsync(r => r.Name == "Employee");
+
 
         var user = new User
         {
             Email = registerUser.Email,
             FirstName = registerUser.FirstName,
             LastName = registerUser.LastName,
-            RoleId = empRole.Id
+            DepartmentId = registerUser.DepartmentId,
+            RoleId = employeeRole.Id,
         };
 
         var hashedPassword = passwordHasher.HashPassword(user, registerUser.Password);

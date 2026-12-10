@@ -1,9 +1,0 @@
-$kind: http-request
-description: ""
-url: "{{baseUrl}}/WeatherForecast"
-method: GET
-headers:
-  Accept: text/plain
-settings: {}
-examples: ./.resources/Get Weather Forecast.resources/examples
-order: 1000

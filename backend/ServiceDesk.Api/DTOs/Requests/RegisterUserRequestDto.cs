@@ -24,4 +24,7 @@ public class RegisterUserRequestDto
     [Compare(nameof(Password))]
     public required string PasswordConfirmation { get; set; }
 
+    [Required]
+    public int DepartmentId { get; set; }
+
 }
