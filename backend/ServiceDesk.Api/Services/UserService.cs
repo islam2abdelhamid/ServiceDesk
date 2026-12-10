@@ -54,7 +54,7 @@ public class UserService(ServiceDeskDbContext dbContext, IPasswordHasher<User> p
 
         var user = new User
         {
-            Email = registerUser.Email,
+            Email = registerUser.Email.Trim(),
             FirstName = registerUser.FirstName,
             LastName = registerUser.LastName,
             DepartmentId = registerUser.DepartmentId,
