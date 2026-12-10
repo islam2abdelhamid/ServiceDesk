@@ -16,18 +16,13 @@ public class UserService(ServiceDeskDbContext dbContext, IPasswordHasher<User> p
         .ThenInclude(r => r.Permissions)
         .FirstOrDefaultAsync(u => u.Email == loginRequest.Email.Trim());
 
-        if (user is null) return Result<LoginResponse>.Failure("INVALID_CREDENTIALS"); ;
+        if (user is null) return Result<LoginResponse>.Failure(ErrorCodes.InvalidCredentials); ;
 
         var result = passwordHasher.VerifyHashedPassword(user, user.PasswordHash, loginRequest.Password);
 
-        if (result == PasswordVerificationResult.Failed) return Result<LoginResponse>.Failure("INVALID_CREDENTIALS");
+        if (result == PasswordVerificationResult.Failed) return Result<LoginResponse>.Failure(ErrorCodes.InvalidCredentials);
 
-        var tokenResult = tokenService.GenerateToken(user);
-        return Result<LoginResponse>.Success(new LoginResponse
-        {
-            AccessToken = tokenResult.AccessToken,
-            ExpiresAt = tokenResult.ExpiresAt
-        });
+        return Result<LoginResponse>.Success(tokenService.GenerateToken(user));
 
     }
 
@@ -35,12 +30,13 @@ public class UserService(ServiceDeskDbContext dbContext, IPasswordHasher<User> p
     {
         var emailExist = await dbContext.Users.AnyAsync(u => u.Email == registerUser.Email);
 
-        if (emailExist) return Result<RegisterResponse>.Failure("EMAIL_ALREADY_EXISTS");
+        if (emailExist) return Result<RegisterResponse>.Failure(ErrorCodes.EmailAlreadyExists);
 
         var departmentExists = await dbContext.Departments.FindAsync(registerUser.DepartmentId);
 
-        if (departmentExists is null) return Result<RegisterResponse>.Failure("DEPARTMENT_NOT_FOUND");
+        if (departmentExists is null) return Result<RegisterResponse>.Failure(ErrorCodes.DepartmentNotFound);
 
+        if (!departmentExists.IsActive) return Result<RegisterResponse>.Failure(ErrorCodes.DepartmentInactive);
 
         var employeeRole = await dbContext.Roles
             .SingleAsync(r => r.Name == "Employee");
