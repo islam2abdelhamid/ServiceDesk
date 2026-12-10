@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ServiceDesk.Api.DTOs.Requests;
+using ServiceDesk.Api.DTOs.Responses;
 using ServiceDesk.Api.Interfaces;
 
 namespace ServiceDesk.Api.Controllers
@@ -11,6 +12,8 @@ namespace ServiceDesk.Api.Controllers
     {
         [Authorize]
         [HttpPost]
+        [ProducesResponseType<CreateTicketResponse>(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> CreateTicket(CreateTicketDto createTicketDto, CancellationToken cancellationToken)
         {
             if (currentUser.Id == null) return Unauthorized();

@@ -1,0 +1,34 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/Tickets"
+  method: POST
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: text/plain
+  body:
+    type: json
+    content: |-
+      {
+        "description": "<string>",
+        "title": "<string>"
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "description": "string",
+        "status": "string",
+        "title": "string",
+        "id": 913,
+        "requesterId": 5354,
+        "createdAt": "2021-09-16T11:56:17.742Z"
+      }
+order: 1000
