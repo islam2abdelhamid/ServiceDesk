@@ -8,7 +8,7 @@ using ServiceDesk.Api.Entities;
 using ServiceDesk.Api.Interfaces;
 
 namespace ServiceDesk.Api.Services;
-public class TokenService(IOptions<JwtSettings> Jwtoptions, ILogger logger) : ITokenService
+public class TokenService(IOptions<JwtSettings> Jwtoptions) : ITokenService
 {
     public LoginResponse GenerateToken(User user)
     {
@@ -54,7 +54,6 @@ public class TokenService(IOptions<JwtSettings> Jwtoptions, ILogger logger) : IT
          signingCredentials: credentials
      );
 
-        logger.LogInformation("Token generated for user {UserId}", user.Id);
         return new LoginResponse
         {
             AccessToken = new JwtSecurityTokenHandler()
