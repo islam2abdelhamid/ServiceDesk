@@ -1,6 +1,5 @@
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
+using ServiceDesk.Api.Common;
 using ServiceDesk.Api.DTOs.Requests;
 using ServiceDesk.Api.Interfaces;
 
@@ -27,8 +26,14 @@ public class AuthController(IUserService userService) : ControllerBase
 
         var result = await userService.CreateUser(registerUserRequestDto);
 
-        if (!result.IsSuccess) return BadRequest(new { result.ErrorCode });
+        if (result.IsSuccess) return StatusCode(StatusCodes.Status201Created, result.Data);
 
-        return StatusCode(StatusCodes.Status201Created, result.Data);
+        return result.ErrorCode switch
+        {
+            ErrorCodes.EmailAlreadyExists => Conflict(new { result.ErrorCode }),
+            ErrorCodes.DepartmentInactive => BadRequest(new { result.ErrorCode }),
+            ErrorCodes.DepartmentNotFound => BadRequest(new { result.ErrorCode }),
+            _ => Problem(statusCode: 500)
+        };
     }
 }
