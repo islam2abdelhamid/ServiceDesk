@@ -23,7 +23,6 @@ public class AuthController(IUserService userService) : ControllerBase
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterUserRequestDto registerUserRequestDto)
     {
-
         var result = await userService.CreateUser(registerUserRequestDto);
 
         if (result.IsSuccess) return StatusCode(StatusCodes.Status201Created, result.Data);
