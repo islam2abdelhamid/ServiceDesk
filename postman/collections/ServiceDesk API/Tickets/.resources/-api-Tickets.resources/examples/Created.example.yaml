@@ -25,10 +25,10 @@ response:
     content: |-
       {
         "description": "string",
-        "status": "string",
         "title": "string",
-        "id": 913,
-        "requesterId": 5354,
-        "createdAt": "2021-09-16T11:56:17.742Z"
+        "id": 1886,
+        "status": "InProgress",
+        "requesterId": 7071,
+        "createdAt": "2000-12-04T03:40:44.613Z"
       }
 order: 1000

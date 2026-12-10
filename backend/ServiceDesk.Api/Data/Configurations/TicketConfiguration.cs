@@ -9,7 +9,9 @@ public class TicketConfiguration : IEntityTypeConfiguration<Ticket>
     {
         builder.Property(t => t.Title).HasMaxLength(200);
         builder.Property(t => t.Description).HasMaxLength(500);
-        builder.Property(t => t.Status).HasMaxLength(32);
+        builder.Property(t => t.Status)
+            .HasConversion<string>()
+            .HasMaxLength(32);
 
         builder.HasOne(t => t.Requester)
         .WithMany()

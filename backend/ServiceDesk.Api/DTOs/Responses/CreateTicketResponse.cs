@@ -1,3 +1,5 @@
+using ServiceDesk.Api.Enums;
+
 namespace ServiceDesk.Api.DTOs.Responses;
 public class CreateTicketResponse
 {
@@ -7,7 +9,7 @@ public class CreateTicketResponse
 
     public required string Description { get; set; }
 
-    public required string Status { get; set; }
+    public TicketStatus Status { get; set; }
 
     public int RequesterId { get; set; }
 

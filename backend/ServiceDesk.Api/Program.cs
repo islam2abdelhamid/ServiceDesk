@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using ServiceDesk.Api.Common;
 using ServiceDesk.Api.Configurations;
 using ServiceDesk.Api.Data;
 using ServiceDesk.Api.Data.Seeders;
@@ -24,7 +25,20 @@ if (builder.Environment.IsDevelopment())
 builder.Services.AddDbContext<ServiceDeskDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    // Enums travel as names ("Open"), not numbers, in requests, responses and Swagger.
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
+
+// Errors: every error response (unhandled exceptions, Problem(...), 4xx from the framework) is
+// problem+json and carries a traceId that matches the server logs.
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+        context.ProblemDetails.Extensions["traceId"] =
+            System.Diagnostics.Activity.Current?.Id ?? context.HttpContext.TraceIdentifier;
+});
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -86,6 +100,10 @@ builder.Services.AddAuthentication(
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+
+// First, so it catches exceptions from everything registered after it.
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

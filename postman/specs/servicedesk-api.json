@@ -189,7 +189,6 @@
       "CreateTicketResponse": {
         "required": [
           "description",
-          "status",
           "title"
         ],
         "type": "object",
@@ -207,8 +206,7 @@
             "nullable": true
           },
           "status": {
-            "type": "string",
-            "nullable": true
+            "$ref": "#/components/schemas/TicketStatus"
           },
           "requesterId": {
             "type": "integer",
@@ -311,6 +309,16 @@
           }
         },
         "additionalProperties": false
+      },
+      "TicketStatus": {
+        "enum": [
+          "Open",
+          "InProgress",
+          "Resolved",
+          "Closed",
+          "Cancelled"
+        ],
+        "type": "string"
       }
     },
     "securitySchemes": {
