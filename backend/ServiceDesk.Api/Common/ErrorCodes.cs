@@ -13,4 +13,6 @@ public static class ErrorCodes
 
     public const string DepartmentInactive =
         "DEPARTMENT_INACTIVE";
+
+    public const string UserNotFound = "USER_NOT_FOUND";
 }

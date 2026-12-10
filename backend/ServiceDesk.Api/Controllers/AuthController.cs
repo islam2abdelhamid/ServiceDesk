@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ServiceDesk.Api.Common;
 using ServiceDesk.Api.DTOs.Requests;
@@ -32,6 +34,26 @@ public class AuthController(IUserService userService) : ControllerBase
             ErrorCodes.EmailAlreadyExists => Conflict(new { result.ErrorCode }),
             ErrorCodes.DepartmentInactive => BadRequest(new { result.ErrorCode }),
             ErrorCodes.DepartmentNotFound => BadRequest(new { result.ErrorCode }),
+            _ => Problem(statusCode: 500)
+        };
+    }
+
+    [Authorize]
+    [HttpGet("profile")]
+    public async Task<IActionResult> GetProfile()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userId, out int id)) return Unauthorized();
+
+        var result = await userService.GetUserProfileById(id);
+
+        if (result.IsSuccess) return Ok(result);
+
+
+        return result.ErrorCode switch
+        {
+            ErrorCodes.UserNotFound => NotFound(result.ErrorCode),
             _ => Problem(statusCode: 500)
         };
     }

@@ -1,0 +1,8 @@
+$kind: http-request
+name: /api/Auth/profile
+description: ""
+url: "{{baseUrl}}/api/Auth/profile"
+method: GET
+settings: {}
+examples: ./.resources/-api-Auth-profile.resources/examples
+order: 3000

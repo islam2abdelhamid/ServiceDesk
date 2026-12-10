@@ -7,4 +7,6 @@ public interface IUserService
 {
     public Task<Result<LoginResponse>> ValidateUserLogin(LoginRequestDto loginRequest);
     public Task<Result<RegisterResponse>> CreateUser(RegisterUserRequestDto registerUserRequest);
+
+    public Task<Result<ProfileResponse>> GetUserProfileById(int id);
 }

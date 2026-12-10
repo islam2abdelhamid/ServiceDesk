@@ -78,4 +78,21 @@ public class UserService(ServiceDeskDbContext dbContext, IPasswordHasher<User> p
         });
     }
 
+    public async Task<Result<ProfileResponse>> GetUserProfileById(int id)
+    {
+        var userProfile = await dbContext.Users.AsNoTracking().Where(u => u.Id == id).Select(u => new ProfileResponse
+        {
+            Id = u.Id,
+            Department = u.Department.Name,
+            Email = u.Email,
+            FirstName = u.FirstName,
+            LastName = u.LastName,
+            Role = u.Role.Name,
+            Permissions = u.Role.Permissions.Select(p => p.Code).ToList()
+        }).FirstOrDefaultAsync();
+
+        if (userProfile == null) return Result<ProfileResponse>.Failure(ErrorCodes.UserNotFound);
+
+        return Result<ProfileResponse>.Success(userProfile);
+    }
 }
