@@ -8,7 +8,7 @@ using ServiceDesk.Api.Entities;
 using ServiceDesk.Api.Interfaces;
 
 namespace ServiceDesk.Api.Services;
-public class UserService(ServiceDeskDbContext dbContext, IPasswordHasher<User> passwordHasher, ITokenService tokenService) : IUserService
+public class UserService(ServiceDeskDbContext dbContext, IPasswordHasher<User> passwordHasher, ITokenService tokenService, ILogger<UserService> logger) : IUserService
 {
     public async Task<Result<LoginResponse>> ValidateUserLogin(LoginRequestDto loginRequest)
     {
@@ -16,11 +16,19 @@ public class UserService(ServiceDeskDbContext dbContext, IPasswordHasher<User> p
         .ThenInclude(r => r.Permissions)
         .FirstOrDefaultAsync(u => u.Email == loginRequest.Email.Trim());
 
-        if (user is null) return Result<LoginResponse>.Failure(ErrorCodes.InvalidCredentials); ;
+        if (user is null)
+        {
+            logger.LogInformation("User not found for email {Email}", loginRequest.Email);
+            return Result<LoginResponse>.Failure(ErrorCodes.InvalidCredentials);
+        }
 
         var result = passwordHasher.VerifyHashedPassword(user, user.PasswordHash, loginRequest.Password);
 
-        if (result == PasswordVerificationResult.Failed) return Result<LoginResponse>.Failure(ErrorCodes.InvalidCredentials);
+        if (result == PasswordVerificationResult.Failed)
+        {
+            logger.LogInformation("Invalid password for user {UserId}", user.Id);
+            return Result<LoginResponse>.Failure(ErrorCodes.InvalidCredentials);
+        }
 
         if (result == PasswordVerificationResult.SuccessRehashNeeded)
         {
@@ -30,28 +38,44 @@ public class UserService(ServiceDeskDbContext dbContext, IPasswordHasher<User> p
             );
 
             await dbContext.SaveChangesAsync();
+            logger.LogInformation("Password rehashed for user {UserId}", user.Id);
         }
 
-        return Result<LoginResponse>.Success(tokenService.GenerateToken(user));
+        var token = tokenService.GenerateToken(user);
+        logger.LogInformation("Token generated for user {UserId}", user.Id);
+        return Result<LoginResponse>.Success(token);
 
     }
 
     public async Task<Result<RegisterResponse>> CreateUser(RegisterUserRequestDto registerUser)
     {
         var emailExist = await dbContext.Users.AnyAsync(u => u.Email == registerUser.Email.Trim());
+        logger.LogInformation("Email {Email} already exists", registerUser.Email);
 
-        if (emailExist) return Result<RegisterResponse>.Failure(ErrorCodes.EmailAlreadyExists);
+        if (emailExist)
+        {
+            logger.LogInformation("Email {Email} already exists", registerUser.Email);
+            return Result<RegisterResponse>.Failure(ErrorCodes.EmailAlreadyExists);
+        }
 
         var department = await dbContext.Departments.FindAsync(registerUser.DepartmentId);
 
-        if (department is null) return Result<RegisterResponse>.Failure(ErrorCodes.DepartmentNotFound);
+        if (department is null)
+        {
+            logger.LogInformation("Department not found for id {DepartmentId}", registerUser.DepartmentId);
+            return Result<RegisterResponse>.Failure(ErrorCodes.DepartmentNotFound);
+        }
 
-        if (!department.IsActive) return Result<RegisterResponse>.Failure(ErrorCodes.DepartmentInactive);
+        if (!department.IsActive)
+        {
+            logger.LogInformation("Department {DepartmentName} is inactive", department.Name);
+            return Result<RegisterResponse>.Failure(ErrorCodes.DepartmentInactive);
+        }
 
         var employeeRole = await dbContext.Roles
             .SingleAsync(r => r.Name == "Employee");
 
-
+        logger.LogInformation("Employee role found for name {RoleName}", "Employee");
         var user = new User
         {
             Email = registerUser.Email.Trim(),
@@ -61,13 +85,16 @@ public class UserService(ServiceDeskDbContext dbContext, IPasswordHasher<User> p
             RoleId = employeeRole.Id,
         };
 
+        logger.LogInformation("User created for email {Email}", registerUser.Email);
         var hashedPassword = passwordHasher.HashPassword(user, registerUser.Password);
+        logger.LogInformation("Password hashed for user {UserId}", user.Id);
 
         user.PasswordHash = hashedPassword;
 
         await dbContext.Users.AddAsync(user);
         await dbContext.SaveChangesAsync();
 
+        logger.LogInformation("User saved for email {Email}", registerUser.Email);
         return Result<RegisterResponse>.Success(new RegisterResponse
         {
             Id = user.Id,
@@ -91,8 +118,13 @@ public class UserService(ServiceDeskDbContext dbContext, IPasswordHasher<User> p
             Permissions = u.Role.Permissions.Select(p => p.Code).ToList()
         }).FirstOrDefaultAsync();
 
-        if (userProfile == null) return Result<ProfileResponse>.Failure(ErrorCodes.UserNotFound);
+        if (userProfile == null)
+        {
+            logger.LogInformation("User not found for id {UserId}", id);
+            return Result<ProfileResponse>.Failure(ErrorCodes.UserNotFound);
+        }
 
+        logger.LogInformation("User profile found for id {UserId}", id);
         return Result<ProfileResponse>.Success(userProfile);
     }
 }
