@@ -22,21 +22,31 @@ public class UserService(ServiceDeskDbContext dbContext, IPasswordHasher<User> p
 
         if (result == PasswordVerificationResult.Failed) return Result<LoginResponse>.Failure(ErrorCodes.InvalidCredentials);
 
+        if (result == PasswordVerificationResult.SuccessRehashNeeded)
+        {
+            user.PasswordHash = passwordHasher.HashPassword(
+                user,
+                loginRequest.Password
+            );
+
+            await dbContext.SaveChangesAsync();
+        }
+
         return Result<LoginResponse>.Success(tokenService.GenerateToken(user));
 
     }
 
     public async Task<Result<RegisterResponse>> CreateUser(RegisterUserRequestDto registerUser)
     {
-        var emailExist = await dbContext.Users.AnyAsync(u => u.Email == registerUser.Email);
+        var emailExist = await dbContext.Users.AnyAsync(u => u.Email == registerUser.Email.Trim());
 
         if (emailExist) return Result<RegisterResponse>.Failure(ErrorCodes.EmailAlreadyExists);
 
-        var departmentExists = await dbContext.Departments.FindAsync(registerUser.DepartmentId);
+        var department = await dbContext.Departments.FindAsync(registerUser.DepartmentId);
 
-        if (departmentExists is null) return Result<RegisterResponse>.Failure(ErrorCodes.DepartmentNotFound);
+        if (department is null) return Result<RegisterResponse>.Failure(ErrorCodes.DepartmentNotFound);
 
-        if (!departmentExists.IsActive) return Result<RegisterResponse>.Failure(ErrorCodes.DepartmentInactive);
+        if (!department.IsActive) return Result<RegisterResponse>.Failure(ErrorCodes.DepartmentInactive);
 
         var employeeRole = await dbContext.Roles
             .SingleAsync(r => r.Name == "Employee");
