@@ -5,6 +5,8 @@ using ServiceDesk.Api.Configurations;
 using ServiceDesk.Api.Data;
 using ServiceDesk.Api.Data.Seeders;
 using ServiceDesk.Api.Entities;
+using ServiceDesk.Api.Interfaces;
+using ServiceDesk.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,10 +29,17 @@ builder.Services.AddSwaggerGen();
 // Add scoped services
 builder.Services.AddScoped<DatabaseSeeder>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+
 
 // Add configs
 builder.Services.AddOptions<AdminSettings>()
     .Bind(builder.Configuration.GetSection("AdminSettings"))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.AddOptions<JwtSettings>()
+    .Bind(builder.Configuration.GetSection("JwtSettings"))
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
