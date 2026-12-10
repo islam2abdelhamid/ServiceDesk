@@ -1,15 +1,17 @@
 $kind: http-example
 request:
-  url: "{{baseUrl}}/api/Auth"
+  url: "{{baseUrl}}/api/Auth/register"
   method: POST
   body:
     type: json
     content: |-
       {
-        "email": "<string>",
+        "departmentId": 0,
+        "email": "<email>",
+        "firstName": "<string>",
+        "lastName": "<string>",
         "password": "<string>",
-        "twoFactorCode": "<string>",
-        "twoFactorRecoveryCode": "<string>"
+        "passwordConfirmation": "<string>"
       }
 response:
   statusCode: 200

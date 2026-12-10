@@ -29,6 +29,6 @@ public class AuthController(IUserService userService) : ControllerBase
 
         if (!result.IsSuccess) return BadRequest(new { result.ErrorCode });
 
-        return Ok(result.Data);
+        return StatusCode(StatusCodes.Status201Created, result.Data);
     }
 }

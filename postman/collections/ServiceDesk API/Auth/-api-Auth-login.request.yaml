@@ -1,0 +1,17 @@
+$kind: http-request
+name: /api/Auth/login
+description: ""
+url: "{{baseUrl}}/api/Auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "<email>",
+      "password": "<string>"
+    }
+settings: {}
+examples: ./.resources/-api-Auth-login.resources/examples
+order: 1000

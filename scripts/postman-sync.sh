@@ -35,12 +35,12 @@ curl -sf "$API_URL/swagger/v1/swagger.json" | node -e '
 echo "→ Linting spec"
 postman spec lint "$SPEC"
 
-echo "→ Syncing collection from spec"
-if [[ -d "$COLLECTION" ]]; then
-	postman spec sync collection "$SPEC"
-else
-	postman spec generate collection "$SPEC" -n "ServiceDesk API" --folder-strategy Tags
-fi
+echo "→ Regenerating collection from spec"
+# Rebuild from scratch so requests for removed endpoints disappear too: `spec sync` and
+# `generate --force` only add/overwrite. The cloud collection ID lives in
+# .postman/resources.yaml (keyed by this folder path), so deleting the folder keeps the link.
+rm -rf "$COLLECTION"
+postman spec generate collection "$SPEC" -n "ServiceDesk API" --folder-strategy Tags
 
 echo "→ Changes vs Postman cloud"
 postman workspace diff
