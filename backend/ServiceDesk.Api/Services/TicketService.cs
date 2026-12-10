@@ -10,24 +10,18 @@ public class TicketService(ServiceDeskDbContext dbContext, ILogger<TicketService
 {
     public async Task<Result<int>> CreateTicket(CreateTicketDto createTicketDto, int userId, CancellationToken cancellationToken)
     {
-        try
+        var ticket = new Ticket
         {
-            var ticket = new Ticket
-            {
-                Title = createTicketDto.Title,
-                Description = createTicketDto.Description,
-                RequesterId = userId
-            };
+            Title = createTicketDto.Title,
+            Description = createTicketDto.Description,
+            RequesterId = userId
+        };
 
-            dbContext.Tickets.Add(ticket);
-            await dbContext.SaveChangesAsync(cancellationToken);
+        dbContext.Tickets.Add(ticket);
+        await dbContext.SaveChangesAsync(cancellationToken);
 
-            return Result<int>.Success(ticket.Id);
-        }
-        catch (System.Exception)
-        {
+        logger.LogInformation("Ticket {TicketId} created by user {UserId}", ticket.Id, userId);
 
-            throw;
-        }
+        return Result<int>.Success(ticket.Id);
     }
 }

@@ -11,7 +11,7 @@ public class DatabaseSeeder(ServiceDeskDbContext dbContext, IOptions<AdminSettin
 
     readonly string[] departments = ["IT", "Human Resources", "Finance", "Operations"];
     readonly string[] roles = ["Admin", "Manager", "Agent", "Employee"];
-    readonly string[] permissions = ["CreateTicket", "ViewTicket", "UpdateTicket", "DeleteTicket"];
+    readonly string[] adminPermissions = ["CreateTicket", "ViewTicket", "UpdateTicket", "DeleteTicket"];
 
 
     public async Task SeedAsync()
@@ -54,12 +54,24 @@ public class DatabaseSeeder(ServiceDeskDbContext dbContext, IOptions<AdminSettin
 
     async Task SeedPermissions()
     {
-        foreach (var name in permissions)
+        var adminRole = await dbContext.Roles
+      .SingleAsync(r => r.Name == "Admin");
+
+        foreach (var code in adminPermissions)
         {
-            var exists = await dbContext.Permissions.AnyAsync(p => p.Code == name);
+            var exists = await dbContext.Permissions
+                .AnyAsync(p =>
+                    p.Code == code &&
+                    p.RoleId == adminRole.Id
+                );
+
             if (!exists)
             {
-                dbContext.Permissions.Add(new Permission { Code = name });
+                dbContext.Permissions.Add(new Permission
+                {
+                    Code = code,
+                    RoleId = adminRole.Id
+                });
             }
         }
 
