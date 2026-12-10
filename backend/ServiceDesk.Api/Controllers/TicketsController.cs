@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ServiceDesk.Api.DTOs.Requests;
 using ServiceDesk.Api.Interfaces;
@@ -8,6 +9,7 @@ namespace ServiceDesk.Api.Controllers
     [Route("api/[controller]")]
     public class TicketsController(ITicketService ticketService, ICurrentUser currentUser) : ControllerBase
     {
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> CreateTicket(CreateTicketDto createTicketDto, CancellationToken cancellationToken)
         {

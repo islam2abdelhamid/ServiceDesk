@@ -15,5 +15,11 @@ public class TicketConfiguration : IEntityTypeConfiguration<Ticket>
         .WithMany()
         .HasForeignKey(t => t.RequesterId)
         .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Property(d => d.CreatedAt)
+        .IsRequired()
+        .HasDefaultValueSql("SYSDATETIMEOFFSET()")
+        .ValueGeneratedOnAdd()
+        .Metadata.SetAfterSaveBehavior(Microsoft.EntityFrameworkCore.Metadata.PropertySaveBehavior.Ignore);
     }
 }

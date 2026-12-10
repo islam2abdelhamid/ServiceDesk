@@ -12,8 +12,8 @@ using ServiceDesk.Api.Data;
 namespace ServiceDesk.Api.Data.Migrations
 {
     [DbContext(typeof(ServiceDeskDbContext))]
-    [Migration("20261210135802_CreateTicketsTable")]
-    partial class CreateTicketsTable
+    [Migration("20261210142247_InitMigration")]
+    partial class InitMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -139,7 +139,9 @@ namespace ServiceDesk.Api.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetimeoffset");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -166,7 +168,7 @@ namespace ServiceDesk.Api.Data.Migrations
 
                     b.HasIndex("RequesterId");
 
-                    b.ToTable("Ticket");
+                    b.ToTable("Tickets");
                 });
 
             modelBuilder.Entity("ServiceDesk.Api.Entities.User", b =>
