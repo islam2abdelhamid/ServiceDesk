@@ -42,6 +42,31 @@ echo "→ Regenerating collection from spec"
 rm -rf "$COLLECTION"
 postman spec generate collection "$SPEC" -n "ServiceDesk API" --folder-strategy Tags
 
+# Postman-only additions that an OpenAPI spec can't express. Auth itself comes from the spec:
+# [Authorize] endpoints are generated with bearer auth using {{bearerToken}}.
+#
+# The CLI's `collection request update --scripts` can't select requests whose names contain "/"
+# (generated names are the paths, e.g. "/api/Auth/login"), so the scripts block is appended to
+# the request YAML directly. JSON strings are valid YAML, so the code is embedded with JSON.stringify.
+attach_script() { # <request.yaml> <event: afterResponse|beforeRequest> <script.js>
+	local request="$COLLECTION/$1"
+	[[ -f "$request" ]] || { echo "✗ $request not found (endpoint renamed?)" >&2; exit 1; }
+	node -e '
+		const fs = require("fs");
+		const [file, type, script] = process.argv.slice(1);
+		let yaml = fs.readFileSync(file, "utf8");
+		if (/^scripts:/m.test(yaml)) throw new Error(`${file} already has scripts`);
+		const code = JSON.stringify(fs.readFileSync(script, "utf8"));
+		yaml = yaml.replace(/\n?$/, "\n") +
+			`scripts:\n  - type: ${type}\n    code: ${code}\n    language: text/javascript\n`;
+		fs.writeFileSync(file, yaml);
+	' "$request" "$2" "$3"
+	echo "  $1 ← $3 ($2)"
+}
+
+echo "→ Attaching scripts"
+attach_script "Auth/-api-Auth-login.request.yaml" afterResponse scripts/postman/login.test.js
+
 echo "→ Changes vs Postman cloud"
 postman workspace diff
 

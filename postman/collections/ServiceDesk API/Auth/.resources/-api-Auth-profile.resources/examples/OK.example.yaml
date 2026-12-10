@@ -2,6 +2,10 @@ $kind: http-example
 request:
   url: "{{baseUrl}}/api/Auth/profile"
   method: GET
+  headers:
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
   body:
     type: text
     content: ""

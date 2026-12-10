@@ -47,6 +47,7 @@ scripts/postman-sync.sh   # after any API change: export the OpenAPI spec, regen
 ```
 
 - `postman/` and `.postman/` are managed by the Postman CLI. Don't hand-edit the generated collection; change the API (and its Swagger annotations) and resync.
+- Auth in the collection comes from the OpenAPI spec: `Swagger/AuthorizeOperationFilter.cs` marks `[Authorize]` endpoints with the Bearer scheme, and the generator gives them `{{bearerToken}}`. Postman-only scripts live in `scripts/postman/` and are attached by `postman-sync.sh` (`attach_script`). The login script sets `bearerToken`. If you rename the login endpoint, update the `attach_script` path.
 - Pushes use the default strategy (create and update only). Never use `--push-strategy force-sync` without asking, because it deletes cloud entities.
 
 ## Configuration

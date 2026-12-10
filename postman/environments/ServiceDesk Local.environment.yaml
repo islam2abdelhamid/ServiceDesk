@@ -3,3 +3,10 @@ values:
   - key: baseUrl
     value: http://localhost:5036
     enabled: true
+  - key: bearerToken
+    value: ""
+    type: secret
+    enabled: true
+  - key: bearerTokenExpiresAt
+    value: ""
+    enabled: true

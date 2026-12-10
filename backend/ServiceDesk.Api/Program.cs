@@ -2,12 +2,14 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using ServiceDesk.Api.Configurations;
 using ServiceDesk.Api.Data;
 using ServiceDesk.Api.Data.Seeders;
 using ServiceDesk.Api.Entities;
 using ServiceDesk.Api.Interfaces;
 using ServiceDesk.Api.Services;
+using ServiceDesk.Api.Swagger;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,14 +27,25 @@ builder.Services.AddDbContext<ServiceDeskDbContext>(options =>
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition(AuthorizeOperationFilter.SchemeName, new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "JWT from POST /api/Auth/login"
+    });
+    options.OperationFilter<AuthorizeOperationFilter>();
+});
+builder.Services.AddHttpContextAccessor();
 
 // Add scoped services
 builder.Services.AddScoped<DatabaseSeeder>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
-
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
 // Add configs
 builder.Services.AddOptions<AdminSettings>()

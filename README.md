@@ -141,6 +141,8 @@ scripts/postman-sync.sh      # export spec → regenerate collection → push to
 
 Then commit `postman/` and `.postman/`.
 
+**Auth:** send **Auth → /api/Auth/login** once. Its post-response script ([scripts/postman/login.test.js](scripts/postman/login.test.js)) saves the JWT to the environment as `bearerToken`. Every endpoint marked `[Authorize]` is generated with `Authorization: Bearer {{bearerToken}}`, so they all reuse that token. When it expires (`bearerTokenExpiresAt`), log in again.
+
 To run the collection locally:
 
 ```bash

@@ -15,3 +15,7 @@ body:
 settings: {}
 examples: ./.resources/-api-Auth-login.resources/examples
 order: 1000
+scripts:
+  - type: afterResponse
+    code: "// Post-response script for POST /api/Auth/login.\n// Attached by scripts/postman-sync.sh after the collection is regenerated; edit it here, not in Postman.\n//\n// Saves the JWT to the active environment as `bearerToken`. Requests that need auth\n// (generated from [Authorize] endpoints) send `Authorization: Bearer {{bearerToken}}`.\n\npm.test(\"Login succeeded\", () => {\n\tpm.response.to.have.status(200);\n});\n\nif (pm.response.code === 200) {\n\tconst body = pm.response.json();\n\n\tpm.test(\"Response has an access token\", () => {\n\t\tpm.expect(body.accessToken, \"accessToken\").to.be.a(\"string\").and.not.empty;\n\t});\n\n\tif (body.accessToken) {\n\t\tpm.environment.set(\"bearerToken\", body.accessToken);\n\t\tpm.environment.set(\"bearerTokenExpiresAt\", body.expiresAt);\n\t\tconsole.log(`bearerToken saved (expires ${body.expiresAt})`);\n\t}\n} else {\n\tpm.environment.unset(\"bearerToken\");\n\tpm.environment.unset(\"bearerTokenExpiresAt\");\n}\n"
+    language: text/javascript
