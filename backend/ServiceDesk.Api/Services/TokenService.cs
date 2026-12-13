@@ -21,7 +21,6 @@ public class TokenService(IOptions<JwtSettings> Jwtoptions) : ITokenService
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, user.Email),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-
             new("first_name", user.FirstName),
             new("last_name", user.LastName),
             new("role", user.Role.Name),

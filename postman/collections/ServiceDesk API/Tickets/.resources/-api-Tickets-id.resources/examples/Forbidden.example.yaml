@@ -1,23 +1,24 @@
 $kind: http-example
 request:
-  url: "{{baseUrl}}/api/Tickets"
-  method: POST
+  url: "{{baseUrl}}/api/Tickets/:id"
+  method: GET
   headers:
     - key: Authorization
       value: Bearer <token>
       description: "Added as a part of security scheme: bearer"
     - key: Accept
       value: text/plain
+  pathVariables:
+    - key: id
+      value: "0"
+      disabled: false
+      description: "(Required) "
   body:
-    type: json
-    content: |-
-      {
-        "description": "<string>",
-        "title": "<string>"
-      }
+    type: text
+    content: ""
 response:
-  statusCode: 400
-  statusText: Bad Request
+  statusCode: 403
+  statusText: Forbidden
   headers:
     Content-Type: application/json
   body:
@@ -26,8 +27,11 @@ response:
       {
         "type": "string",
         "title": "string",
-        "status": 8266,
+        "status": 1847,
         "detail": "string",
-        "instance": "string"
+        "instance": "string",
+        "key_0": {},
+        "key_1": {},
+        "key_2": {}
       }
-order: 2000
+order: 3000

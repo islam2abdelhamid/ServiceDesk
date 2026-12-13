@@ -1,24 +1,37 @@
 $kind: http-example
 request:
-  url: "{{baseUrl}}/api/Tickets"
-  method: POST
+  url: "{{baseUrl}}/api/Tickets?Page=0&PageSize=0&Status=<string>&Search=<string>"
+  method: GET
   headers:
     - key: Authorization
       value: Bearer <token>
       description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: text/plain
+  queryParams:
+    Page: "0"
+    PageSize: "0"
+    Status: <string>
+    Search: <string>
   body:
-    type: json
-    content: |-
-      {
-        "description": "<string>",
-        "title": "<string>"
-      }
+    type: text
+    content: ""
 response:
   statusCode: 401
   statusText: Unauthorized
   headers:
-    Content-Type: text/plain
+    Content-Type: application/json
   body:
-    type: text
-    content: ""
-order: 3000
+    type: json
+    content: |-
+      {
+        "type": "string",
+        "title": "string",
+        "status": 1847,
+        "detail": "string",
+        "instance": "string",
+        "key_0": {},
+        "key_1": {},
+        "key_2": {}
+      }
+order: 2000

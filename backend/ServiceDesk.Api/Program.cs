@@ -97,6 +97,37 @@ builder.Services.AddAuthentication(
 });
 
 
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(PermissionCodes.CreateTicket, policy =>
+    {
+        policy.RequireAuthenticatedUser();
+
+        policy.RequireClaim("permission", PermissionCodes.CreateTicket);
+    });
+
+    options.AddPolicy(PermissionCodes.ViewTicket, policy =>
+    {
+        policy.RequireAuthenticatedUser();
+
+        policy.RequireClaim(
+            "permission",
+            PermissionCodes.ViewTicket
+        );
+    });
+
+    options.AddPolicy(PermissionCodes.ListTickets, policy =>
+   {
+       policy.RequireAuthenticatedUser();
+
+       policy.RequireClaim(
+           "permission",
+           PermissionCodes.ListTickets
+       );
+   });
+});
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

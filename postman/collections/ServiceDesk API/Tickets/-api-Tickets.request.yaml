@@ -1,18 +1,15 @@
 $kind: http-request
 name: /api/Tickets
 description: ""
-url: "{{baseUrl}}/api/Tickets"
-method: POST
+url: "{{baseUrl}}/api/Tickets?Page=0&PageSize=0&Status=<string>&Search=<string>"
+method: GET
 headers:
-  Content-Type: application/json
   Accept: text/plain
-body:
-  type: json
-  content: |-
-    {
-      "description": "<string>",
-      "title": "<string>"
-    }
+queryParams:
+  Page: "0"
+  PageSize: "0"
+  Status: <string>
+  Search: <string>
 auth:
   type: bearer
   credentials:

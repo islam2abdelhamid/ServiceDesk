@@ -15,4 +15,6 @@ public static class ErrorCodes
         "DEPARTMENT_INACTIVE";
 
     public const string UserNotFound = "USER_NOT_FOUND";
+
+    public const string TicketNotFound = "TICKET_NOT_FOUND";
 }

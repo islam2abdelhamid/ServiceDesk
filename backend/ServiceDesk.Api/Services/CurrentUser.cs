@@ -35,6 +35,8 @@ public class CurrentUser(
         User?.FindAll("permission")
             .Select(c => c.Value) ?? [];
 
+    public bool IsAdmin => Role == "Admin";
+
     public bool HasPermission(string permission) =>
         User?.HasClaim("permission", permission) ?? false;
 }

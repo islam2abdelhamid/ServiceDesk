@@ -6,4 +6,9 @@ namespace ServiceDesk.Api.Interfaces;
 public interface ITicketService
 {
     Task<Result<CreateTicketResponse>> CreateTicket(CreateTicketDto createTicketDto, int userId, CancellationToken cancellationToken);
+    Task<PagedResult<TicketListItemResponse>> GetTickets(
+    GetTicketsQuery query,
+    CancellationToken cancellationToken);
+    Task<Result<TicketItemResponse>> GetTicketById(int id, CancellationToken cancellationToken);
+
 }

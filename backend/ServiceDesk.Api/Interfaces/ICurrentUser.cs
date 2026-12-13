@@ -6,7 +6,7 @@ public interface ICurrentUser
     string? Email { get; }
     string? Role { get; }
     bool IsAuthenticated { get; }
-
+    bool IsAdmin { get; }
     IEnumerable<string> Permissions { get; }
 
     bool HasPermission(string permission);
