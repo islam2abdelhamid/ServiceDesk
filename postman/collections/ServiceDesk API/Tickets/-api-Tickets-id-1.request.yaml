@@ -1,0 +1,27 @@
+$kind: http-request
+name: /api/Tickets/:id
+description: ""
+url: "{{baseUrl}}/api/Tickets/:id"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Accept: text/plain
+pathVariables:
+  - key: id
+    value: "0"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "title": "<string>",
+      "description": "<string>"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+settings: {}
+examples: ./.resources/-api-Tickets-id-1.resources/examples
+order: 4000

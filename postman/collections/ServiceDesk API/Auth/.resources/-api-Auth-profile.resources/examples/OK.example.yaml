@@ -20,11 +20,11 @@ response:
     type: json
     content: |-
       {
-        "createdAt": "1961-12-26T02:14:00.730Z",
+        "createdAt": "1958-03-18T12:50:09.591Z",
         "department": "string",
         "email": "string",
         "firstName": "string",
-        "id": 7359,
+        "id": 1314,
         "lastName": "string",
         "permissions": [
           "string",

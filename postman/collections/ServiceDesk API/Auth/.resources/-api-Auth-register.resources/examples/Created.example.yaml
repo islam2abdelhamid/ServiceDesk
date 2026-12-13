@@ -24,10 +24,10 @@ response:
     type: json
     content: |-
       {
-        "createdAt": "1989-04-06T01:17:10.343Z",
+        "createdAt": "1975-10-22T02:36:30.644Z",
         "email": "string",
         "firstName": "string",
-        "id": 6294,
+        "id": 559,
         "lastName": "string"
       }
 order: 1000

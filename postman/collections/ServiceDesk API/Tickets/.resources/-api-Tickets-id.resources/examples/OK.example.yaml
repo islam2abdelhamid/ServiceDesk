@@ -25,11 +25,11 @@ response:
     type: json
     content: |-
       {
-        "createdAt": "1955-01-11T10:47:48.751Z",
+        "createdAt": "1964-12-12T19:11:29.049Z",
         "departmentName": "string",
         "description": "string",
-        "id": 6536,
-        "requesterId": 9324,
+        "id": 1532,
+        "requesterId": 9950,
         "requesterName": "string",
         "status": "<string>",
         "title": "string"

@@ -74,8 +74,11 @@ namespace ServiceDesk.Api.Controllers
         }
 
 
-        [HttpPatch("{id:int }")]
-        [Authorize]
+        [HttpPatch("{id:int}")]
+        [Authorize(Policy = PermissionCodes.UpdateTicket)]
+        [ProducesResponseType<UpdateTicketResponse>(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> UpdateTicket(int id, UpdateTicketDto updateTicketDto, CancellationToken cancellationToken)
         {
             var result = await ticketService.UpdateTicket(id, updateTicketDto, cancellationToken);

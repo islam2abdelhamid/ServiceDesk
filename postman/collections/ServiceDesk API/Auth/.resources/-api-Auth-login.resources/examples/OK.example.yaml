@@ -21,7 +21,7 @@ response:
     content: |-
       {
         "accessToken": "string",
-        "expiresAt": "2003-09-03T20:23:59.405Z",
+        "expiresAt": "1981-07-15T04:46:10.803Z",
         "tokenType": "string"
       }
 order: 1000

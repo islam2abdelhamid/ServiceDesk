@@ -341,7 +341,65 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateTicketDto"];
+                    "text/json": components["schemas"]["UpdateTicketDto"];
+                    "application/*+json": components["schemas"]["UpdateTicketDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UpdateTicketResponse"];
+                        "application/json": components["schemas"]["UpdateTicketResponse"];
+                        "text/json": components["schemas"]["UpdateTicketResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
 }
@@ -454,6 +512,21 @@ export interface components {
         };
         /** @enum {string} */
         TicketStatus: "Open" | "InProgress" | "Resolved" | "Closed" | "Cancelled";
+        UpdateTicketDto: {
+            title?: string | null;
+            description?: string | null;
+        };
+        UpdateTicketResponse: {
+            /** Format: int32 */
+            id: number;
+            title: string;
+            description: string;
+            status: components["schemas"]["TicketStatus"];
+            /** Format: int32 */
+            requesterId: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
     };
     responses: never;
     parameters: never;

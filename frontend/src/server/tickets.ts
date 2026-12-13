@@ -50,11 +50,14 @@ export const getTicket = createServerFn({ method: "GET" })
 		return ticket;
 	});
 
-/** Mirrors CreateTicketDto's rules ([Required], [MaxLength]) so most errors are caught before the request. */
+/**
+ * Mirrors the rules of CreateTicketDto and UpdateTicketDto ([Required]/not blank, [MaxLength])
+ * so most errors are caught before the request. The create and edit forms both use it.
+ */
 export const TICKET_TITLE_MAX = 200;
 export const TICKET_DESCRIPTION_MAX = 500;
 
-export const createTicketSchema = z.object({
+export const ticketFormSchema = z.object({
 	title: z
 		.string()
 		.trim()
@@ -73,19 +76,18 @@ export const createTicketSchema = z.object({
 		),
 });
 
-export type CreateTicketInput = z.infer<typeof createTicketSchema>;
+export type TicketFormValues = z.infer<typeof ticketFormSchema>;
 
-export type CreateTicketResult =
+export type TicketFieldErrors = Partial<Record<keyof TicketFormValues, string>>;
+
+/** What the create and update server functions return to the form. */
+export type TicketFormResult =
 	| { ok: true; id: number }
-	| {
-			ok: false;
-			error?: string;
-			fieldErrors?: Partial<Record<keyof CreateTicketInput, string>>;
-	  };
+	| { ok: false; error?: string; fieldErrors?: TicketFieldErrors };
 
 export const createTicket = createServerFn({ method: "POST" })
-	.validator(createTicketSchema)
-	.handler(async ({ data }): Promise<CreateTicketResult> => {
+	.validator(ticketFormSchema)
+	.handler(async ({ data }): Promise<TicketFormResult> => {
 		const {
 			data: ticket,
 			error,
@@ -95,7 +97,13 @@ export const createTicket = createServerFn({ method: "POST" })
 		if (ticket) return { ok: true, id: ticket.id };
 
 		if (response.status === 400) {
-			return { ok: false, ...validationErrors(error) };
+			return {
+				ok: false,
+				...validationErrors(
+					error,
+					"The ticket couldn't be created. Check the fields and try again.",
+				),
+			};
 		}
 		if (response.status === 403) {
 			return {
@@ -106,20 +114,59 @@ export const createTicket = createServerFn({ method: "POST" })
 		throwApiError(response);
 	});
 
+export const updateTicket = createServerFn({ method: "POST" })
+	.validator(ticketFormSchema.extend({ id: z.number().int().positive() }))
+	.handler(async ({ data: { id, ...body } }): Promise<TicketFormResult> => {
+		const {
+			data: ticket,
+			error,
+			response,
+		} = await getAuthedApiClient().PATCH("/api/Tickets/{id}", {
+			params: { path: { id } },
+			body,
+		});
+
+		if (ticket) return { ok: true, id: ticket.id };
+
+		if (response.status === 400) {
+			return {
+				ok: false,
+				...validationErrors(
+					error,
+					"The ticket couldn't be saved. Check the fields and try again.",
+				),
+			};
+		}
+		if (response.status === 403) {
+			return {
+				ok: false,
+				error: "You don't have permission to edit tickets.",
+			};
+		}
+		// The API answers 404 for tickets you can't edit as well as missing ones.
+		if (response.status === 404) {
+			return {
+				ok: false,
+				error: "This ticket no longer exists, or you can't edit it.",
+			};
+		}
+		throwApiError(response);
+	});
+
 /**
  * Maps an ASP.NET validation response ({ errors: { Title: ["…"] } }) to form field errors.
  * Anything that isn't a field error becomes a general message.
  */
-function validationErrors(body: unknown): {
-	error?: string;
-	fieldErrors?: Partial<Record<keyof CreateTicketInput, string>>;
-} {
+function validationErrors(
+	body: unknown,
+	fallback: string,
+): { error?: string; fieldErrors?: TicketFieldErrors } {
 	const errors =
 		body && typeof body === "object" && "errors" in body
 			? (body.errors as Record<string, string[]> | undefined)
 			: undefined;
 
-	const fieldErrors: Partial<Record<keyof CreateTicketInput, string>> = {};
+	const fieldErrors: TicketFieldErrors = {};
 	for (const [key, messages] of Object.entries(errors ?? {})) {
 		const field = key.toLowerCase();
 		if ((field === "title" || field === "description") && messages[0]) {
@@ -129,8 +176,5 @@ function validationErrors(body: unknown): {
 
 	return Object.keys(fieldErrors).length > 0
 		? { fieldErrors }
-		: {
-				error:
-					"The ticket couldn't be created. Check the fields and try again.",
-			};
+		: { error: fallback };
 }

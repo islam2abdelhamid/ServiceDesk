@@ -18,3 +18,14 @@ export type PermissionCode = (typeof Permission)[keyof typeof Permission];
 export function hasPermission(user: Profile, permission: PermissionCode) {
 	return user.permissions.includes(permission);
 }
+
+/**
+ * Matches the API's rule for PATCH /api/Tickets/{id}: the UpdateTicket permission,
+ * and either the Admin role or being the ticket's requester.
+ */
+export function canEditTicket(user: Profile, ticket: { requesterId: number }) {
+	return (
+		hasPermission(user, Permission.UpdateTicket) &&
+		(user.role === "Admin" || ticket.requesterId === user.id)
+	);
+}

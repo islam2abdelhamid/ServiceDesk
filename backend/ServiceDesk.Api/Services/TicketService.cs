@@ -113,9 +113,10 @@ public class TicketService(ServiceDeskDbContext dbContext, ILogger<TicketService
 
     public async Task<Result<UpdateTicketResponse>> UpdateTicket(int id, UpdateTicketDto updateTicketDto, CancellationToken cancellationToken)
     {
-        var query = dbContext.Tickets.Where(item => item.Id == id).AsNoTracking();
+        // Tracked (no AsNoTracking): the changes below are saved by SaveChangesAsync.
+        var query = dbContext.Tickets.Where(item => item.Id == id);
 
-
+        // Non-admins can only edit their own tickets; anyone else's look like they don't exist.
         if (!currentUser.IsAdmin)
         {
             query = query.Where(item => item.RequesterId == currentUser.Id);
@@ -125,6 +126,16 @@ public class TicketService(ServiceDeskDbContext dbContext, ILogger<TicketService
 
         if (ticket == null) return Result<UpdateTicketResponse>.Failure(ErrorCodes.TicketNotFound);
 
+        // PATCH: only the fields that were sent change.
+        if (updateTicketDto.Title is not null) ticket.Title = updateTicketDto.Title.Trim();
+        if (updateTicketDto.Description is not null) ticket.Description = updateTicketDto.Description.Trim();
+
+        if (dbContext.Entry(ticket).State == EntityState.Modified)
+        {
+            ticket.UpdatedAt = DateTimeOffset.UtcNow;
+            await dbContext.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("Ticket {TicketId} updated by user {UserId}", ticket.Id, currentUser.Id);
+        }
 
         return Result<UpdateTicketResponse>.Success(new UpdateTicketResponse
         {

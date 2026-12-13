@@ -22,7 +22,7 @@ response:
       {
         "type": "string",
         "title": "string",
-        "status": 8075,
+        "status": 5125,
         "detail": "string",
         "instance": "string"
       }
