@@ -3,6 +3,8 @@ name: /api/Auth/profile
 description: ""
 url: "{{baseUrl}}/api/Auth/profile"
 method: GET
+headers:
+  Accept: text/plain
 auth:
   type: bearer
   credentials:

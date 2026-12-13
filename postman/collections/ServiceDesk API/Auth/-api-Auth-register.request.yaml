@@ -5,6 +5,7 @@ url: "{{baseUrl}}/api/Auth/register"
 method: POST
 headers:
   Content-Type: application/json
+  Accept: text/plain
 body:
   type: json
   content: |-

@@ -2,6 +2,8 @@ $kind: http-example
 request:
   url: "{{baseUrl}}/api/Auth/register"
   method: POST
+  headers:
+    Accept: text/plain
   body:
     type: json
     content: |-
@@ -14,11 +16,18 @@ request:
         "passwordConfirmation": "<string>"
       }
 response:
-  statusCode: 200
-  statusText: OK
+  statusCode: 201
+  statusText: Created
   headers:
-    Content-Type: text/plain
+    Content-Type: application/json
   body:
-    type: text
-    content: ""
+    type: json
+    content: |-
+      {
+        "createdAt": "1989-04-06T01:17:10.343Z",
+        "email": "string",
+        "firstName": "string",
+        "id": 6294,
+        "lastName": "string"
+      }
 order: 1000

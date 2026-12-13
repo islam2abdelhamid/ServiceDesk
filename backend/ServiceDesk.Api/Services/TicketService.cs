@@ -85,7 +85,7 @@ public class TicketService(ServiceDeskDbContext dbContext, ILogger<TicketService
 
     public async Task<Result<TicketItemResponse>> GetTicketById(int id, CancellationToken cancellationToken)
     {
-        var query = dbContext.Tickets.AsNoTracking().Where(item => item.Id != id);
+        var query = dbContext.Tickets.AsNoTracking().Where(item => item.Id == id);
 
         if (!currentUser.IsAdmin)
         {
@@ -107,6 +107,32 @@ public class TicketService(ServiceDeskDbContext dbContext, ILogger<TicketService
             RequesterName = ticket.Requester.FirstName
                 + " " + ticket.Requester.LastName,
             DepartmentName = ticket.Requester.Department.Name,
+            CreatedAt = ticket.CreatedAt
+        });
+    }
+
+    public async Task<Result<UpdateTicketResponse>> UpdateTicket(int id, UpdateTicketDto updateTicketDto, CancellationToken cancellationToken)
+    {
+        var query = dbContext.Tickets.Where(item => item.Id == id).AsNoTracking();
+
+
+        if (!currentUser.IsAdmin)
+        {
+            query = query.Where(item => item.RequesterId == currentUser.Id);
+        }
+
+        var ticket = await query.FirstOrDefaultAsync(cancellationToken);
+
+        if (ticket == null) return Result<UpdateTicketResponse>.Failure(ErrorCodes.TicketNotFound);
+
+
+        return Result<UpdateTicketResponse>.Success(new UpdateTicketResponse
+        {
+            Id = ticket.Id,
+            Title = ticket.Title,
+            Description = ticket.Description,
+            Status = ticket.Status,
+            RequesterId = ticket.RequesterId,
             CreatedAt = ticket.CreatedAt
         });
     }

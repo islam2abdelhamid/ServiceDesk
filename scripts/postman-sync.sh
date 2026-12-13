@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sync the ServiceDesk API to the "ServiceDesk" Postman workspace.
+# Sync the ServiceDesk API to the "ServiceDesk" Postman workspace (and the frontend's API types).
 #
 #   1. Export the OpenAPI spec from the running API  -> postman/specs/servicedesk-api.json
 #   2. Regenerate the "ServiceDesk API" collection from that spec
@@ -31,6 +31,9 @@ curl -sf "$API_URL/swagger/v1/swagger.json" | node -e '
 		process.stdout.write(JSON.stringify(spec, null, 2) + "\n");
 	});
 ' > "$SPEC"
+
+echo "→ Regenerating frontend API types (frontend/src/lib/api/schema.d.ts)"
+(cd frontend && pnpm -s gen:api)
 
 echo "→ Linting spec"
 postman spec lint "$SPEC"

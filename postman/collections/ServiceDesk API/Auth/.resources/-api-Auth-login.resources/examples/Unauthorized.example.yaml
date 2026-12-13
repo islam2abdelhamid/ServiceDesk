@@ -1,0 +1,29 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/Auth/login"
+  method: POST
+  headers:
+    Accept: text/plain
+  body:
+    type: json
+    content: |-
+      {
+        "email": "<email>",
+        "password": "<string>"
+      }
+response:
+  statusCode: 401
+  statusText: Unauthorized
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "type": "string",
+        "title": "string",
+        "status": 8075,
+        "detail": "string",
+        "instance": "string"
+      }
+order: 2000

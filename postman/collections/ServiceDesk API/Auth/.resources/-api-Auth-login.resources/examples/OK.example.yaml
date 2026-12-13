@@ -2,6 +2,8 @@ $kind: http-example
 request:
   url: "{{baseUrl}}/api/Auth/login"
   method: POST
+  headers:
+    Accept: text/plain
   body:
     type: json
     content: |-
@@ -13,8 +15,13 @@ response:
   statusCode: 200
   statusText: OK
   headers:
-    Content-Type: text/plain
+    Content-Type: application/json
   body:
-    type: text
-    content: ""
+    type: json
+    content: |-
+      {
+        "accessToken": "string",
+        "expiresAt": "2003-09-03T20:23:59.405Z",
+        "tokenType": "string"
+      }
 order: 1000

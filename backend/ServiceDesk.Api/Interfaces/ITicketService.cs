@@ -10,5 +10,6 @@ public interface ITicketService
     GetTicketsQuery query,
     CancellationToken cancellationToken);
     Task<Result<TicketItemResponse>> GetTicketById(int id, CancellationToken cancellationToken);
+    Task<Result<UpdateTicketResponse>> UpdateTicket(int id, UpdateTicketDto updateTicketDto, CancellationToken cancellationToken);
 
 }

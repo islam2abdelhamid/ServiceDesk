@@ -6,6 +6,8 @@ request:
     - key: Authorization
       value: Bearer <token>
       description: "Added as a part of security scheme: bearer"
+    - key: Accept
+      value: text/plain
   body:
     type: text
     content: ""
@@ -13,8 +15,21 @@ response:
   statusCode: 200
   statusText: OK
   headers:
-    Content-Type: text/plain
+    Content-Type: application/json
   body:
-    type: text
-    content: ""
+    type: json
+    content: |-
+      {
+        "createdAt": "1961-12-26T02:14:00.730Z",
+        "department": "string",
+        "email": "string",
+        "firstName": "string",
+        "id": 7359,
+        "lastName": "string",
+        "permissions": [
+          "string",
+          "string"
+        ],
+        "role": "string"
+      }
 order: 1000

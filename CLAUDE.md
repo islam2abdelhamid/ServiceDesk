@@ -37,6 +37,8 @@ pnpm install
 pnpm dev          # http://localhost:3000
 pnpm build
 pnpm check        # Biome lint + format; run before finishing a change
+npx tsc --noEmit  # type-check
+pnpm gen:api      # regenerate src/lib/api/schema.d.ts from postman/specs/servicedesk-api.json
 pnpm dlx shadcn@latest add <component>
 ```
 
@@ -58,6 +60,12 @@ scripts/postman-sync.sh   # after any API change: export the OpenAPI spec, regen
 
 ## Frontend conventions
 
+- **API access is server-side only (BFF).** The browser never calls the .NET API and never sees the JWT:
+  - Server functions in `src/server/` (`createServerFn`) call the API through the typed client `createApiClient()` (`src/lib/api/client.ts`, base URL `API_URL`, default `http://localhost:5036`).
+  - The JWT lives in the httpOnly cookie `sd_session` (`src/server/session.ts`). Use `getAuthedApiClient()` for authenticated calls and `throwApiError(response)` for failures: 401 clears the cookie and redirects to `/login`, 403 and others throw for the route's `errorComponent`.
+  - Don't add CORS to the API or call it from components.
+- **API types are generated.** `src/lib/api/schema.d.ts` comes from the OpenAPI spec (`pnpm gen:api`; `scripts/postman-sync.sh` also runs it). Never edit it by hand. Use the aliases in `src/lib/api/types.ts`. To change a type, change the C# DTO, then resync.
+- **Auth guard:** pages that need a signed-in user go under `src/routes/_authed/`. The layout's `beforeLoad` loads the profile, redirects to `/login?redirect=…` if there's none, and puts `user` in the route context.
 - **Routing:** file-based routes in `src/routes/`. `src/routeTree.gen.ts` is generated, so never edit it by hand.
 - **Imports:** use the `#/` alias, which maps to `src/` (e.g. `#/components/ui/button`, `#/lib/utils`).
 - **UI:** shadcn/ui ("new-york" style, zinc base, CSS variables) lives in `src/components/ui/`. Add components with the shadcn CLI rather than writing them by hand. Icons come from `lucide-react`.

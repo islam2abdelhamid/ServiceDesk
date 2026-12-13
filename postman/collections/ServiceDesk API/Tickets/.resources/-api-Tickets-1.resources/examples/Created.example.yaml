@@ -24,11 +24,11 @@ response:
     type: json
     content: |-
       {
+        "createdAt": "1979-07-23T10:40:58.830Z",
         "description": "string",
-        "title": "string",
-        "id": 7659,
+        "id": 911,
+        "requesterId": 8669,
         "status": "<string>",
-        "requesterId": 1189,
-        "createdAt": "2002-10-16T01:00:40.006Z"
+        "title": "string"
       }
 order: 1000

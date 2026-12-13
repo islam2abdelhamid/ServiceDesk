@@ -113,7 +113,9 @@ pnpm install
 pnpm dev
 ```
 
-The app runs at http://localhost:3000.
+The app runs at http://localhost:3000 and expects the API at http://localhost:5036. Set `API_URL` to point it elsewhere. Sign in with any user, for example the seeded admin from `AdminSettings`.
+
+The frontend is a backend-for-frontend: its server functions call the API, and the JWT is kept in an httpOnly cookie, so the browser never talks to the API directly.
 
 | Command | Description |
 | --- | --- |
@@ -121,6 +123,7 @@ The app runs at http://localhost:3000.
 | `pnpm build` | Build for production (output in `.output/`) |
 | `pnpm preview` | Preview the production build |
 | `pnpm check` | Run Biome lint and format checks |
+| `pnpm gen:api` | Regenerate the API types from `postman/specs/servicedesk-api.json` |
 | `pnpm dlx shadcn@latest add <component>` | Add a shadcn/ui component |
 
 ## Postman

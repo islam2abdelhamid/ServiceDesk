@@ -51,6 +51,11 @@ builder.Services.AddSwaggerGen(options =>
         Description = "JWT from POST /api/Auth/login"
     });
     options.OperationFilter<AuthorizeOperationFilter>();
+
+    // Use C# nullability in the schema: `string` → required and non-null, `string?` → nullable.
+    // Keeps the generated frontend types (frontend/src/lib/api/schema.d.ts) accurate.
+    options.SupportNonNullableReferenceTypes();
+    options.SchemaFilter<RequireNonNullablePropertiesSchemaFilter>();
 });
 builder.Services.AddHttpContextAccessor();
 
@@ -130,7 +135,13 @@ if (app.Environment.IsDevelopment())
     await seeder.SeedAsync();
 }
 
-app.UseHttpsRedirection();
+// Not in Development: the frontend server calls this API over plain HTTP (http://localhost:5036,
+// or http://api:8080 in Docker). Redirecting it to https://localhost:7023 makes Node reject the
+// self-signed dev certificate, so every frontend call fails.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 app.UseAuthentication();
 app.UseAuthorization();
 

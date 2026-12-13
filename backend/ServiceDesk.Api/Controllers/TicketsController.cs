@@ -73,5 +73,22 @@ namespace ServiceDesk.Api.Controllers
             };
         }
 
+
+        [HttpPatch("{id:int }")]
+        [Authorize]
+        public async Task<IActionResult> UpdateTicket(int id, UpdateTicketDto updateTicketDto, CancellationToken cancellationToken)
+        {
+            var result = await ticketService.UpdateTicket(id, updateTicketDto, cancellationToken);
+
+            if (result.IsSuccess) return Ok(result.Data);
+
+            return result.ErrorCode switch
+            {
+                ErrorCodes.TicketNotFound =>
+                    NotFound(new { result.ErrorCode }),
+
+                _ => Problem(statusCode: 500)
+            };
+        }
     }
 }
