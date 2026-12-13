@@ -99,32 +99,15 @@ builder.Services.AddAuthentication(
 
 builder.Services.AddAuthorization(options =>
 {
-    options.AddPolicy(PermissionCodes.CreateTicket, policy =>
+
+    foreach (var item in PermissionCodes.GetAll())
     {
-        policy.RequireAuthenticatedUser();
-
-        policy.RequireClaim("permission", PermissionCodes.CreateTicket);
-    });
-
-    options.AddPolicy(PermissionCodes.ViewTicket, policy =>
-    {
-        policy.RequireAuthenticatedUser();
-
-        policy.RequireClaim(
-            "permission",
-            PermissionCodes.ViewTicket
-        );
-    });
-
-    options.AddPolicy(PermissionCodes.ListTickets, policy =>
-   {
-       policy.RequireAuthenticatedUser();
-
-       policy.RequireClaim(
-           "permission",
-           PermissionCodes.ListTickets
-       );
-   });
+        options.AddPolicy(item, policy =>
+        {
+            policy.RequireAuthenticatedUser();
+            policy.RequireClaim("permission", item);
+        });
+    }
 });
 
 
